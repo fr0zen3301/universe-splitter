@@ -35,11 +35,14 @@ const App = () => {
   const [glitch, setGlitch] = useState(false);
   const [result, setResult] = useState(null);
   const [catFlip, setCatFlip] = useState(false);
-
-  const catMode = isCatEgg(option1, option2);
+  // whether the CURRENT run is a cat run — snapshotted when SPLIT is pressed,
+  // so editing the inputs mid-animation or after a result can't change it
+  const [catRun, setCatRun] = useState(false);
 
   const handleSplit = async () => {
     if (busy) return;
+    const cat = isCatEgg(option1, option2); // snapshot at split time
+    setCatRun(cat);
     setBusy(true);
     setResult(null);
 
@@ -48,7 +51,13 @@ const App = () => {
         splitUniverse(weight1, weight2),
         new Promise((res) => setTimeout(res, 1700)),
       ]);
-      setResult(r);
+      // freeze the winning label and cat-ness into the result itself,
+      // so later edits to the inputs can't rewrite a past measurement
+      setResult({
+        ...r,
+        label: r.winner === 1 ? option1 : option2,
+        cat,
+      });
     } finally {
       setBusy(false);
     }
@@ -107,7 +116,7 @@ const App = () => {
               {/* Inputs — each option lines up with its own weight */}
               <div className="px-[25px] pt-[28px] text-white font-frozen">
                 <p className="text-base text-white/60 leading-relaxed mb-6">
-                  Enter two alternatives below. The universe will split. Which one you
+                  Enter two alternatives below (e.g 'dead' and 'alive'). The universe will split. Which one you
                   find yourself in is random, weighted by the numbers you set.
                 </p>
                 <div className="flex flex-row items-end gap-6 mb-3">
@@ -147,9 +156,9 @@ const App = () => {
                 {busy ? (
                   <div>
                     <div className="text-xl text-white/60 mb-3 tracking-[0.15em]">
-                      {catMode ? "the cat is both and neither" : "collapsing the wavefunction"}
+                      {catRun ? "the cat is both and neither" : "collapsing the wavefunction"}
                     </div>
-                    {catMode ? (
+                    {catRun ? (
                       <SchrodingerCat
                         state={catFlip ? "dead" : "alive"}
                         className={`w-24 h-24 mx-auto text-white ${glitch ? "q-glitch-svg" : ""}`}
@@ -164,16 +173,16 @@ const App = () => {
                   <div className="q-rise leading-snug">
                     <div className="text-xl text-white/60 mb-1">the universe chose</div>
                     <div className="text-4xl break-words q-pop">
-                      {catMode ? (
+                      {result.cat ? (
                         <div className="flex flex-col items-center gap-1">
                           <SchrodingerCat
-                            state={normOpt(result.winner === 1 ? option1 : option2)}
+                            state={normOpt(result.label)}
                             className="w-24 h-24 text-white"
                           />
-                          <span>{result.winner === 1 ? option1 : option2}</span>
+                          <span>{result.label}</span>
                         </div>
                       ) : (
-                        result.winner === 1 ? option1 : option2
+                        result.label
                       )}
                     </div>
                     <div className="mt-3 text-base text-white/50">
