@@ -7,6 +7,7 @@ import EditableOption from "./components/EditableOption";
 import WeightInput from "./components/WeightInput";
 import WaveBackground from "./components/WaveBackground";
 import InfoModal from "./components/InfoModal";
+import SchrodingerCat from "./components/SchrodingerCat";
 import { splitUniverse } from "./components/calculation";
 
 // glitch glyphs used by the scramble animation
@@ -16,6 +17,10 @@ function randGlyphs(len) {
   for (let i = 0; i < len; i++) s += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
   return s;
 }
+
+// Schrödinger's cat easter egg: fires when the two options are "dead" and "alive"
+const normOpt = (s) => (s || "").trim().toLowerCase();
+const isCatEgg = (a, b) => [normOpt(a), normOpt(b)].sort().join("|") === "alive|dead";
 
 const App = () => {
   const [option1, setOption1] = useState("Take a chance");
@@ -29,6 +34,9 @@ const App = () => {
   const [scramble, setScramble] = useState("");
   const [glitch, setGlitch] = useState(false);
   const [result, setResult] = useState(null);
+  const [catFlip, setCatFlip] = useState(false);
+
+  const catMode = isCatEgg(option1, option2);
 
   const handleSplit = async () => {
     if (busy) return;
@@ -56,6 +64,7 @@ const App = () => {
     const tick = () => {
       if (!alive) return;
       const elapsed = performance.now() - start;
+      setCatFlip((f) => !f); // superposition flicker for the cat easter egg
       if (Math.random() < 0.55) {
         setScramble(opts[Math.floor(Math.random() * opts.length)]);
         setGlitch(false);
@@ -138,17 +147,34 @@ const App = () => {
                 {busy ? (
                   <div>
                     <div className="text-xl text-white/60 mb-3 tracking-[0.15em]">
-                      collapsing the wavefunction
+                      {catMode ? "the cat is both and neither" : "collapsing the wavefunction"}
                     </div>
-                    <div className={`text-4xl break-words ${glitch ? "q-glitch" : ""}`}>
-                      {scramble || "\u00A0"}
-                    </div>
+                    {catMode ? (
+                      <SchrodingerCat
+                        state={catFlip ? "dead" : "alive"}
+                        className={`w-24 h-24 mx-auto text-white ${glitch ? "q-glitch-svg" : ""}`}
+                      />
+                    ) : (
+                      <div className={`text-4xl break-words ${glitch ? "q-glitch" : ""}`}>
+                        {scramble || "\u00A0"}
+                      </div>
+                    )}
                   </div>
                 ) : result ? (
                   <div className="q-rise leading-snug">
                     <div className="text-xl text-white/60 mb-1">the universe chose</div>
                     <div className="text-4xl break-words q-pop">
-                      {result.winner === 1 ? option1 : option2}
+                      {catMode ? (
+                        <div className="flex flex-col items-center gap-1">
+                          <SchrodingerCat
+                            state={normOpt(result.winner === 1 ? option1 : option2)}
+                            className="w-24 h-24 text-white"
+                          />
+                          <span>{result.winner === 1 ? option1 : option2}</span>
+                        </div>
+                      ) : (
+                        result.winner === 1 ? option1 : option2
+                      )}
                     </div>
                     <div className="mt-3 text-base text-white/50">
                       {result.source}

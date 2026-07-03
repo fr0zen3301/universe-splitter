@@ -165,7 +165,7 @@ export async function splitUniverse(weight1, weight2) {
     value = combined.value;
     names = combined.names;
     quantum = combined.quantum;
-    source = quantum ? "quantum measurement" : "signed randomness";
+    source = quantum ? " ⚛ quantum measurement" : "signed randomness";
   } else {
     const buf = new Uint32Array(1);
     crypto.getRandomValues(buf);
