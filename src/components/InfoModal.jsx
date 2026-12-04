@@ -1,5 +1,39 @@
 import React, { useState, useRef, useEffect } from "react";
 
+const SITE_URL = "https://universesplitter.pages.dev";
+const REPO_GIT = "https://github.com/fr0zen3301/universe-splitter.git";
+const SERVER_PATH = "/path/to/universe-splitter/mcp/server.js";
+
+const INSTALL = `git clone ${REPO_GIT}
+cd universe-splitter
+npm install
+cd mcp && npm install`;
+
+const CLAUDE_CODE = `claude mcp add universe-splitter \\
+  -e SPLITTER_ORIGIN=${SITE_URL} \\
+  -- node ${SERVER_PATH}`;
+
+const DESKTOP_CONFIG = `{
+  "mcpServers": {
+    "universe-splitter": {
+      "command": "node",
+      "args": ["${SERVER_PATH}"],
+      "env": { "SPLITTER_ORIGIN": "${SITE_URL}" }
+    }
+  }
+}`;
+
+// commands and config shown in the MCP tab; monospace so they copy cleanly
+const Code = ({ children }) => (
+  <pre className="mt-3 overflow-x-auto whitespace-pre border border-white/20 bg-white/5 p-3 font-mono text-sm leading-relaxed text-white select-all">
+    {children}
+  </pre>
+);
+
+const Inline = ({ children }) => (
+  <code className="font-mono text-base text-white bg-white/10 px-1">{children}</code>
+);
+
 // when "More Info" is pressed
 const InfoModal = ({ open, onClose }) => {
   const [tab, setTab] = useState("about");
@@ -46,6 +80,10 @@ const InfoModal = ({ open, onClose }) => {
           <span className="text-white/25">|</span>
           <button onClick={() => setTab("privacy")} className={tabClass("privacy")}>
             Privacy Policy
+          </button>
+          <span className="text-white/25">|</span>
+          <button onClick={() => setTab("mcp")} className={tabClass("mcp")}>
+            MCP
           </button>
         </nav>
 
@@ -186,11 +224,11 @@ const InfoModal = ({ open, onClose }) => {
               </p>
             </section>
           </div>
-        ) : (
+        ) : tab === "privacy" ? (
           <div className="space-y-6 text-xl leading-relaxed text-white/85">
             <section>
               <p className="text-3xl text-white mb-1">Privacy Policy</p>
-              <p className="text-base text-white/50">Last updated: June 12, 2026</p>
+              <p className="text-base text-white/50">Last updated: December 4, 2026</p>
             </section>
 
             <section>
@@ -266,6 +304,17 @@ const InfoModal = ({ open, onClose }) => {
             </section>
 
             <section>
+              <p className="text-2xl text-white mb-2">Using it from an AI assistant</p>
+              <p>
+                If you add the Universe Splitter to an AI assistant through MCP (see the
+                MCP tab), its server runs on your own computer and still sends this site
+                nothing but plain requests for random numbers. The options you type into
+                the assistant are handled by that assistant's provider, under its own
+                privacy policy, not by this site.
+              </p>
+            </section>
+
+            <section>
               <p className="text-2xl text-white mb-2">Open source</p>
               <p>
                 The code is open for you to read, so you can verify every claim on this
@@ -279,6 +328,88 @@ const InfoModal = ({ open, onClose }) => {
                   on GitHub
                 </a>
                 .
+              </p>
+            </section>
+          </div>
+        ) : (
+          <div className="space-y-6 text-xl leading-relaxed text-white/85">
+            <section>
+              <p className="text-3xl text-white mb-2">Split from your AI assistant</p>
+              <p>
+                The Universe Splitter is also an MCP server. MCP, the Model Context
+                Protocol, is an open standard that lets AI assistants such as Claude use
+                outside tools. Once you add it, you can ask your assistant to split the
+                universe, and it draws from the same quantum sources as this page instead
+                of choosing for you.
+              </p>
+            </section>
+
+            <section>
+              <p className="text-2xl text-white mb-2">What you get</p>
+              <ul className="list-disc pl-6 space-y-2 marker:text-white/40">
+                <li>
+                  <span className="text-white">split_universe</span>
+                  <span className="text-white/60"> · tool.</span> Your assistant calls it
+                  when you ask it to choose between two options, with optional weights.
+                </li>
+                <li>
+                  <span className="text-white">split-universe</span>
+                  <span className="text-white/60"> · prompt.</span> A ready-made request,
+                  shown as a slash command in apps that support MCP prompts.
+                </li>
+              </ul>
+            </section>
+
+            <section>
+              <p className="text-2xl text-white mb-2">1. Install</p>
+              <p>You need Node.js 18 or newer and git. Then run:</p>
+              <Code>{INSTALL}</Code>
+              <p className="mt-3">
+                Still inside the mcp folder, run <Inline>pwd</Inline> and keep the path
+                it prints. The next step needs the full path to server.js.
+              </p>
+            </section>
+
+            <section>
+              <p className="text-2xl text-white mb-2">2. Add it to your assistant</p>
+              <p className="text-white">Claude Code</p>
+              <Code>{CLAUDE_CODE}</Code>
+              <p className="mt-3">
+                Replace the path with yours. <Inline>claude mcp list</Inline> shows it once
+                it is added.
+              </p>
+              <p className="mt-5 text-white">Claude Desktop</p>
+              <p>
+                Open Settings → Developer → Edit Config, add this to
+                claude_desktop_config.json with your path, then restart the app:
+              </p>
+              <Code>{DESKTOP_CONFIG}</Code>
+              <p className="mt-5 text-white">Other MCP apps</p>
+              <p>
+                Any app that runs local MCP servers works the same way: the command is
+                node, the argument is the path to mcp/server.js, and the environment
+                variable SPLITTER_ORIGIN is set to {SITE_URL}. Without it the server
+                still answers, but from your device's generator, labeled "not quantum."
+              </p>
+            </section>
+
+            <section>
+              <p className="text-2xl text-white mb-2">3. Split</p>
+              <p>
+                Ask in plain words: "Split the universe: burger or pizza." Add weights if
+                you like: "pizza 3, burger 1." In Claude Code you can also type{" "}
+                <Inline>/mcp__universe-splitter__split-universe</Inline>. Your assistant
+                reports the winner, the odds, and which sources answered.
+              </p>
+            </section>
+
+            <section>
+              <p className="text-2xl text-white mb-2">Privacy</p>
+              <p>
+                The server runs on your own computer and sends this site only plain
+                requests for random numbers, never your options. Your options do reach
+                the assistant you typed them into, under that assistant's own privacy
+                policy.
               </p>
             </section>
           </div>
