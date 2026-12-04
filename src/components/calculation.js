@@ -34,6 +34,15 @@ const BASE = {
   curby: "/curby",
 };
 
+// Where the proxies live. Empty in the browser: "/qrng" resolves against the page itself.
+// Outside a browser (the MCP server in Node) there is no page, so the caller sets the
+// deployed site's address, e.g. setOrigin("https://universe-splitter.pages.dev").
+let ORIGIN = "";
+
+export function setOrigin(url) {
+  ORIGIN = String(url || "").replace(/\/+$/, "");
+}
+
 // fetch with an abort-based timeout so one slow source can't hold up the mix
 async function timedFetch(url) {
   const controller = new AbortController();
@@ -58,7 +67,7 @@ function withTimeout(promise, ms) {
 
 // qrandom.io — real quantum (vacuum fluctuations). Fresh per request
 async function srcQuantumVacuum() {
-  const res = await timedFetch(`${BASE.qrng}/api/random/int?min=0&max=2147483647`);
+  const res = await timedFetch(`${ORIGIN}${BASE.qrng}/api/random/int?min=0&max=2147483647`);
   const d = await res.json();
   const n = d.number ?? d.value;
   if (typeof n !== "number") throw new Error("unexpected shape");
@@ -67,7 +76,7 @@ async function srcQuantumVacuum() {
 
 // ANU Quantum Numbers — real quantum (vacuum). Only works once ANU_API_KEY is set
 async function srcAnu() {
-  const res = await timedFetch(`${BASE.anu}/?length=4&type=uint16`);
+  const res = await timedFetch(`${ORIGIN}${BASE.anu}/?length=4&type=uint16`);
   const d = await res.json();
   if (!d || d.success !== true || !Array.isArray(d.data)) throw new Error("unexpected shape");
   return { contribution: "anu:" + d.data.join(","), source: "ANU quantum", quantum: true };
@@ -75,7 +84,7 @@ async function srcAnu() {
 
 // NIST randomness beacon — latest signed pulse (512-bit outputValue, hex)
 async function srcNistBeacon() {
-  const res = await timedFetch(`${BASE.nist}/beacon/2.0/pulse/last`);
+  const res = await timedFetch(`${ORIGIN}${BASE.nist}/beacon/2.0/pulse/last`);
   const d = await res.json();
   const hex = d && d.pulse && d.pulse.outputValue;
   if (!hex) throw new Error("unexpected shape");
@@ -84,7 +93,7 @@ async function srcNistBeacon() {
 
 // Brazilian INMETRO beacon — same Interoperable 2.0 pulse format
 async function srcInmetroBeacon() {
-  const res = await timedFetch(`${BASE.inmetro}/beacon/2.0/pulse/last`);
+  const res = await timedFetch(`${ORIGIN}${BASE.inmetro}/beacon/2.0/pulse/last`);
   const d = await res.json();
   const hex = d && d.pulse && d.pulse.outputValue;
   if (!hex) throw new Error("unexpected shape");
@@ -93,7 +102,7 @@ async function srcInmetroBeacon() {
 
 // CURBy (CU Boulder / NIST)
 async function srcCurby() {
-  const client = CurbyClient.create({ url: BASE.curby });
+  const client = CurbyClient.create({ url: ORIGIN + BASE.curby });
   const randomness = await withTimeout(client.randomness(), CURBY_TIMEOUT_MS);
   if (!randomness) throw new Error("no curby randomness available yet");
   const hex = Array.from(randomness.bytes(), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -103,7 +112,7 @@ async function srcCurby() {
 
 // lfdr QRNG (OTH Regensburg, Laboratory for Digitalisation) — real quantum
 async function srcLfdrQrng() {
-  const res = await timedFetch(`${BASE.lfdr}/qrng_api/qrng?length=32&format=HEX`);
+  const res = await timedFetch(`${ORIGIN}${BASE.lfdr}/qrng_api/qrng?length=32&format=HEX`);
   const d = await res.json();
   const hex = d && d.qrn;
   if (typeof hex !== "string" || hex.length === 0) throw new Error("unexpected shape");
@@ -112,7 +121,7 @@ async function srcLfdrQrng() {
 
 // CURBy-Q (CU Boulder / NIST)
 async function srcCurbyQ() {
-  const client = DIRNGClient.create({ url: BASE.curby });
+  const client = DIRNGClient.create({ url: ORIGIN + BASE.curby });
   const randomness = await withTimeout(client.randomness(), CURBY_TIMEOUT_MS);
   if (!randomness) throw new Error("no curby-q randomness available yet");
   const hex = Array.from(randomness.bytes(), (b) => b.toString(16).padStart(2, "0")).join("");

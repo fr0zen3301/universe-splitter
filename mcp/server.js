@@ -3,7 +3,16 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-import { splitUniverse } from "../src/components/calculation.js"
+import { splitUniverse, setOrigin } from "../src/components/calculation.js"
+
+// The randomness sources are reached through the deployed site's proxies (functions/).
+// Without an address every source fails and splits fall back to the device generator.
+const origin = process.env.SPLITTER_ORIGIN;
+if (origin) {
+    setOrigin(origin);
+} else {
+    console.error("SPLITTER_ORIGIN is not set: splits will use the device RNG (not quantum)");
+}
 
 const server = new McpServer({ name: "universe-splitter", version: "0.1.0" });
 
@@ -11,7 +20,7 @@ server.registerTool(
     "split_universe",
     {
         title: "Split universe",
-        description: "Picks between two options using quantum and signed-beacon randomness. Do not choose yourself; report the winner this tools returns;",
+        description: "Picks between two options using quantum and signed-beacon randomness. Do not choose yourself; report the winner this tool returns. Weights are relative chances: 3 and 1 give 75% and 25%.",
         inputSchema: { option_a: z.string(), option_b: z.string(), weight_a: z.int().min(1).max(1000).default(1), weight_b: z.int().min(1).max(1000).default(1) },
     },
     async ({ option_a, option_b, weight_a, weight_b }) => {
