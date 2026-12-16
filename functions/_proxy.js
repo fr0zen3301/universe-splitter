@@ -34,7 +34,7 @@ export async function proxy(context, targetOrigin, { allow = [], headers = {}, c
     out.set("cache-control", "no-store");
 
     return new Response(upstream.body, { status: upstream.status, headers: out });
-  } catch (err) {
+  } catch {
     return deny(502, "proxy_failed");
   }
 }

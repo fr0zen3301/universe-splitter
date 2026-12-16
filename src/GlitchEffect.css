@@ -73,11 +73,19 @@
     .q-cursor::after { content: "\25AE"; margin-left: 4px; animation: q-blink 1s steps(1) infinite; }
 
     /* collapse animation */
-    .q-glitch { color: #9cc4ff; text-shadow: 2px 0 #ff3b6b, -2px 0 #3bd1ff; }
+    .q-glitch { color: #D9CFFF; text-shadow: 2px 0 #ff6bb5, -2px 0 #CBBFFF; }
     /* same chromatic aberration for SVG */
-    .q-glitch-svg { color: #9cc4ff; filter: drop-shadow(2px 0 #ff3b6b) drop-shadow(-2px 0 #3bd1ff); }
+    .q-glitch-svg { color: #D9CFFF; filter: drop-shadow(2px 0 #ff6bb5) drop-shadow(-2px 0 #CBBFFF); }
     @keyframes q-pop { from { opacity: 0; transform: scale(1.18); } to { opacity: 1; transform: scale(1); } }
     .q-pop { animation: q-pop 0.4s ease-out; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glitch-box::before,
+      .glitch-box::after,
+      .glitch-text-layer {
+        animation: none;
+      }
+    }
 
     /* 1st glitch layer */
     .glitch-box::before {

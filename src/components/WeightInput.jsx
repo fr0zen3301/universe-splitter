@@ -1,10 +1,16 @@
 import React from "react";
+import { MAX_WEIGHT } from "./calculation";
 
-const WeightInput = ({ value, onChange }) => {
+const WeightInput = ({ value, onChange, id, ariaLabel }) => {
     const handleChange = (e) => {
         // Strip everything that isn't a digit
         const cleaned = e.target.value.replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "");
-        onChange(cleaned);
+        if (cleaned === "") {
+            onChange("");
+            return;
+        }
+        const n = parseInt(cleaned, 10);
+        onChange(String(n > MAX_WEIGHT ? MAX_WEIGHT : n));
     };
 
     const handleKeyDown = (e) => {
@@ -17,36 +23,40 @@ const WeightInput = ({ value, onChange }) => {
         if (/\D/.test(text)) e.preventDefault();
     };
 
-    // When the field loses focus, snap empty / zero back up to the minimum of 1
+    // When the field loses focus, clamp into [1, MAX_WEIGHT]
     const handleBlur = (e) => {
         const n = parseInt(e.target.value, 10);
-        onChange(String(!n || n < 1 ? 1 : n));
+        const clamped = !n || n < 1 ? 1 : Math.min(MAX_WEIGHT, n);
+        onChange(String(clamped));
     };
 
     return (
         <input
-        type="number"
-        inputMode="numeric"
-        value={value}
-        min="1"
-        step="1"
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        onPaste={handlePaste}
-        onBlur={handleBlur}
-        onFocus={(e) => e.target.select()}
-        className="
-        w-[60px]
-        text-center
-        bg-transparent
-        border-b
-        border-white/70
-        text-white
-        text-2xl
-        focus:outline-none
-        focus:border-white
-        selection:bg-white/20
-        "
+            id={id}
+            aria-label={ariaLabel}
+            type="number"
+            inputMode="numeric"
+            value={value}
+            min="1"
+            max={MAX_WEIGHT}
+            step="1"
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            onPaste={handlePaste}
+            onBlur={handleBlur}
+            onFocus={(e) => e.target.select()}
+            className="
+            w-[68px]
+            text-center
+            bg-transparent
+            border-b
+            border-white/70
+            text-white
+            text-2xl
+            focus:outline-none
+            focus:border-[#D9CFFF]
+            selection:bg-[#CBBFFF]/30
+            "
         />
     );
 };
