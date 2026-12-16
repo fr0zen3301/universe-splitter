@@ -95,14 +95,20 @@ const ProofModal = ({ open, result, onClose }) => {
             <div>
               <span className="text-white/50">Winner: </span>
               <span className="text-white">{result.label}</span>
-              <span className="text-white/50"> ({result.p1}% vs {result.p2}%)</span>
+              <span className="text-white/50">
+                {" "}
+                (option {result.winner}; weights {result.w1} vs {result.w2}, {result.p1}% vs {result.p2}%)
+              </span>
             </div>
             <div>
               <span className="text-white/50">Draw: </span>
               <span className="text-[#D9CFFF]">
                 ({result.value} mod {result.total}) + 1 = {result.draw}
               </span>
-              <span className="text-white/50"> of {result.total}</span>
+              <span className="text-white/50">
+                {" "}
+                of {result.total} (option 1 wins if draw &le; {result.w1})
+              </span>
             </div>
             <div className="break-all">
               <span className="text-white/50">SHA-256: </span>
