@@ -191,9 +191,10 @@ async function srcCurby() {
 async function srcCurbyQ() {
   const client = DIRNGClient.create({ url: getBaseUrl("curby") });
   const round = await withTimeout(client.latest(), CURBY_TIMEOUT_MS);
-  const randomness = round && round.randomness;
-  if (!randomness) throw new Error("no curby-q randomness available yet");
-  const hex = bytesToHex(randomness.bytes());
+  if (!round || !round.isComplete || !round.isOk || !round.randomness) {
+    throw new Error("no valid curby-q randomness available yet");
+  }
+  const hex = bytesToHex(round.randomness.bytes());
   if (!hex) throw new Error("empty curby-q bytes");
   const pulseId = round.round != null ? `round ${round.round}` : null;
   return { contribution: "curbyq:" + hex, source: "CURBy-Q beacon", quantum: true, fresh: false, pulseId };
