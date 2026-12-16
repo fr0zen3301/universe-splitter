@@ -19,6 +19,11 @@ const FuzzyText = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const init = async () => {
       if (document.fonts?.ready) await document.fonts.ready;
       if (isCancelled) return;
@@ -72,11 +77,18 @@ const FuzzyText = ({
       offCtx.fillStyle = color;
       offCtx.fillText(text, 0, 0);
 
+      // Respect prefers-reduced-motion: draw a single crisp static frame and stop
+      if (reduceMotion) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(offscreen, 0, 0);
+        return;
+      }
+
       let isHovering = false;
       const fuzzRange = 30;
 
       const run = () => {
-        if (isCancelled) return;
+        if (isCancelled || document.hidden) return;
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const intensity = isHovering ? hoverIntensity : baseIntensity;
@@ -87,6 +99,14 @@ const FuzzyText = ({
         }
 
         animationFrameId = requestAnimationFrame(run);
+      };
+
+      const onVisibility = () => {
+        if (document.hidden) {
+          cancelAnimationFrame(animationFrameId);
+        } else if (!isCancelled) {
+          animationFrameId = requestAnimationFrame(run);
+        }
       };
 
       run();
@@ -115,6 +135,7 @@ const FuzzyText = ({
       canvas.addEventListener('mouseleave', onLeave);
       canvas.addEventListener('touchmove', onTouchMove, { passive: false });
       canvas.addEventListener('touchend', onLeave);
+      document.addEventListener('visibilitychange', onVisibility);
 
       canvas.cleanupFuzzyText = () => {
         cancelAnimationFrame(animationFrameId);
@@ -122,6 +143,7 @@ const FuzzyText = ({
         canvas.removeEventListener('mouseleave', onLeave);
         canvas.removeEventListener('touchmove', onTouchMove);
         canvas.removeEventListener('touchend', onLeave);
+        document.removeEventListener('visibilitychange', onVisibility);
       };
     };
 

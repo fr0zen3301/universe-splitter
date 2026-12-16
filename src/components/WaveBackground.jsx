@@ -77,10 +77,10 @@ const WaveBackground = () => {
           const vig = 1 - Math.min(1, (cx * cx + cy * cy) * 1.3);
 
           const idx = (y * W + x) << 2;
-          // deep navy vacuum -> a muted DARK BLUE
-          data[idx] = vig * (7 + d * 24);       // R
-          data[idx + 1] = vig * (11 + d * 40);  // G
-          data[idx + 2] = vig * (27 + d * 80);  // B
+          // deep obsidian-lilac vacuum -> muted lilac matching #CBBFFF / #D9CFFF
+          data[idx] = vig * (16 + d * 84);      // R
+          data[idx + 1] = vig * (13 + d * 72);  // G
+          data[idx + 2] = vig * (24 + d * 114); // B
           data[idx + 3] = 255;
         }
       }
