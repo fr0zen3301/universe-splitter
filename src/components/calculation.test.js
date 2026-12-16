@@ -108,7 +108,9 @@ test("Transparency: SHA-256 hash, 48-bit value, and draw can be independently re
   assert.equal(recomputed.hash, r.hash);
   assert.equal(recomputed.value, r.value);
   assert.equal((r.value % r.total) + 1, r.draw);
-  assert.equal(r.winner, r.draw <= 7 ? 1 : 2);
+  assert.equal(r.w1, 7);
+  assert.equal(r.w2, 3);
+  assert.equal(r.winner, r.draw <= r.w1 ? 1 : 2);
   assert.equal(r.contributors.length, 2);
   assert.equal(r.contributors[0].pulseId, "chain 2 / pulse 100");
 });
