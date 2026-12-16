@@ -6,8 +6,9 @@ const REPO_GIT = `${REPO_URL}.git`;
 const SERVER_PATH = "/path/to/universe-splitter/mcp/server.js";
 
 const INSTALL = `git clone ${REPO_GIT}
-cd universe-splitter/mcp
-npm install`;
+cd universe-splitter
+npm install
+cd mcp && npm install`;
 
 const CLAUDE_CODE = `claude mcp add universe-splitter -- node ${SERVER_PATH}`;
 
