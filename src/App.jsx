@@ -5,6 +5,8 @@ import OptionInput from "./components/OptionInput";
 import InfoButton from "./components/InfoButton";
 import WeightInput from "./components/WeightInput";
 import WaveBackground from "./components/WaveBackground";
+import Snowfall from "./components/Snowfall";
+import { isWinter } from "./components/season";
 import InfoModal from "./components/InfoModal";
 import ProofModal from "./components/ProofModal";
 import SchrodingerCat from "./components/SchrodingerCat";
@@ -31,6 +33,14 @@ const App = () => {
 
   const [showInfo, setShowInfo] = useState(false);
   const [showProof, setShowProof] = useState(false);
+  const winter = isWinter();
+  const [snowOn, setSnowOn] = useState(() => {
+    if (!winter) return false;
+    if (typeof window !== "undefined" && window.matchMedia) {
+      return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+    return true;
+  });
   const [busy, setBusy] = useState(false);
   const [scramble, setScramble] = useState("");
   const [glitch, setGlitch] = useState(false);
@@ -99,6 +109,43 @@ const App = () => {
     <>
       <div className="w-full min-h-dvh flex flex-col items-center justify-center bg-[#0B0914] py-6">
         <WaveBackground />
+        {winter && <Snowfall enabled={snowOn} />}
+
+        {winter && (
+          <button
+            type="button"
+            onClick={() => setSnowOn((on) => !on)}
+            aria-pressed={snowOn}
+            aria-label={snowOn ? "Pause snowfall" : "Enable snowfall"}
+            title={snowOn ? "Pause snow" : "Let it snow"}
+            className={`fixed top-4 right-4 z-30 flex items-center justify-center w-9 h-9 border transition-colors bg-[#0B0914]/70 ${
+              snowOn
+                ? "border-[#D9CFFF]/70 text-[#D9CFFF] hover:bg-[#D9CFFF]/15"
+                : "border-white/25 text-white/40 hover:border-white/60 hover:text-white/80"
+            }`}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-4 h-4"
+            >
+              <line x1="12" y1="2" x2="12" y2="22" />
+              <line x1="3.34" y1="7" x2="20.66" y2="17" />
+              <line x1="20.66" y1="7" x2="3.34" y2="17" />
+              <polyline points="9.5 4.5 12 7 14.5 4.5" />
+              <polyline points="9.5 19.5 12 17 14.5 19.5" />
+              <polyline points="4.5 10.5 7.5 9.5 6.5 6.5" />
+              <polyline points="19.5 13.5 16.5 14.5 17.5 17.5" />
+              <polyline points="17.5 6.5 16.5 9.5 19.5 10.5" />
+              <polyline points="6.5 17.5 7.5 14.5 4.5 13.5" />
+            </svg>
+          </button>
+        )}
 
         <main className="relative z-10 flex flex-col items-center">
           <div className="glitch-box relative">
